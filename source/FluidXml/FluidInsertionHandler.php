@@ -110,8 +110,14 @@ class FluidInsertionHandler
                 }
 
                 if ($k[0] === '@') {
-                        if ($k === '@') {
+                        if ($k === '@' || $k === '@:text') {
                                 return 'insertSpecialContent';
+                        }
+                        if ($k === '@:cdata') {
+                                return 'insertSpecialCdata';
+                        }
+                        if ($k === '@:comment') {
+                                return 'insertSpecialComment';
                         }
                         return 'insertSpecialAttribute';
                 }
@@ -246,6 +252,26 @@ class FluidInsertionHandler
 
                 // The user can specify multiple '@' special elements
                 // so Algorithm 1 is the right choice.
+
+                return [];
+        }
+
+        protected function insertSpecialCdata($parent, $k, $v): array
+        {
+                // The user has passed CDATA content:
+                // [ '@:cdata' => 'Content with <special> chars.' ]
+
+                $this->newContext($parent)->addCdata($v);
+
+                return [];
+        }
+
+        protected function insertSpecialComment($parent, $k, $v): array
+        {
+                // The user has passed a comment:
+                // [ '@:comment' => 'This is a comment.' ]
+
+                $this->newContext($parent)->addComment($v);
 
                 return [];
         }
