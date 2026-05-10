@@ -12,6 +12,8 @@ interface FluidInterface
         public function xml($strip = false);
         public function html($strip = false);
         public function save($file, $strip = false);
+        public function toArray(): array;
+        public function toObject(): \stdClass|array;
         public function query(...$query);
         public function __invoke(...$query);
         public function times($times, callable $fn = null);

@@ -402,6 +402,27 @@ class FluidContext implements FluidInterface, \ArrayAccess, \Iterator
                 return FluidHelper::domnodesToString($this->nodes);
         }
 
+        public function toArray(): array
+        {
+                $result = [];
+
+                foreach ($this->nodes as $node) {
+                        if ($node instanceof \DOMElement) {
+                                $result[] = [$node->nodeName => FluidHelper::domNodeToArray($node)];
+                        }
+                }
+
+                return $result;
+        }
+
+        public function toObject(): array
+        {
+                return \array_map(
+                        fn($item) => FluidHelper::arrayToObject($item),
+                        $this->toArray()
+                );
+        }
+
         public function html($strip = false): string
         {
                 return FluidHelper::domnodesToString($this->nodes, true);
