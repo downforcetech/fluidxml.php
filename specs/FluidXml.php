@@ -1345,6 +1345,41 @@ EOF;
                         assert_equal_xml($xml, $expected);
                 });
 
+                it('should add text content using @:text as alias for @', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['child1' => [ '@:text' => 'Hello' ]]);
+
+                        $expected = "<doc>\n"
+                                  . "  <child1>Hello</child1>\n"
+                                  . "</doc>";
+                        assert_equal_xml($xml, $expected);
+                });
+
+                it('should add CDATA content using @:cdata syntax', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['chapter' => [
+                                '@id'    => '1',
+                                '@:cdata' => 'Ideas About <The> Universe',
+                        ]]);
+
+                        $expected = "<doc>\n"
+                                  . "  <chapter id=\"1\"><![CDATA[Ideas About <The> Universe]]></chapter>\n"
+                                  . "</doc>";
+                        assert_equal_xml($xml, $expected);
+                });
+
+                it('should add comment content using @:comment syntax', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['node' => [ '@:comment' => 'This is a comment' ]]);
+
+                        $expected = "<doc>\n"
+                                  . "  <node>\n"
+                                  . "    <!--This is a comment-->\n"
+                                  . "  </node>\n"
+                                  . "</doc>";
+                        assert_equal_xml($xml, $expected);
+                });
+
                 it('should switch context', function () {
                         $xml = new FluidXml();
 
