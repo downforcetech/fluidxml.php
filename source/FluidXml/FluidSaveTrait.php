@@ -7,9 +7,9 @@ trait FluidSaveTrait
         /**
          * @throws \Exception
          */
-        public function save($file, $strip = false): static
+        public function save($file, $strip = false, int $options = 0): static
         {
-                $status = \file_put_contents($file, $this->xml($strip));
+                $status = \file_put_contents($file, $this->xml($strip, $options));
 
                 if (! $status) {
                         throw new \Exception("The file '$file' is not writable.");
@@ -18,5 +18,5 @@ trait FluidSaveTrait
                 return $this;
         }
 
-        abstract public function xml($strip = false);
+        abstract public function xml($strip = false, int $options = 0);
 }

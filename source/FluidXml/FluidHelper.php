@@ -13,7 +13,7 @@ class FluidHelper
                 return $string && $string[0] === '<';
         }
 
-        public static function exportNode(\DOMDocument $dom, \DOMNode $node, $html = false): array|bool|string|null
+        public static function exportNode(\DOMDocument $dom, \DOMNode $node, $html = false, int $options = 0): array|bool|string|null
         {
                 // $delegate = $html ? 'saveHTML' : 'saveXML';
                 // return $dom->$delegate($node);
@@ -22,15 +22,15 @@ class FluidHelper
                         return static::domnodeToHtml($node);
                 }
 
-                return $dom->saveXML($node);
+                return $dom->saveXML($node, $options);
         }
 
-        public static function domdocumentToStringWithoutHeaders(\DOMDocument $dom, $html = false): bool|array|string|null
+        public static function domdocumentToStringWithoutHeaders(\DOMDocument $dom, $html = false, int $options = 0): bool|array|string|null
         {
-                return static::exportNode($dom, $dom->documentElement, $html);
+                return static::exportNode($dom, $dom->documentElement, $html, $options);
         }
 
-        public static function domnodelistToString(\DOMNodeList $nodelist, $html = false): string
+        public static function domnodelistToString(\DOMNodeList $nodelist, $html = false, int $options = 0): string
         {
                 $nodes = [];
 
@@ -44,16 +44,16 @@ class FluidHelper
 
                 // Algorithm 1 is faster than Algorithm 2.
 
-                return static::domnodesToString($nodes, $html);
+                return static::domnodesToString($nodes, $html, $options);
         }
 
-        public static function domnodesToString(array $nodes, $html = false): string
+        public static function domnodesToString(array $nodes, $html = false, int $options = 0): string
         {
                 $dom = $nodes[0]->ownerDocument;
                 $xml = '';
 
                 foreach ($nodes as $n) {
-                        $xml .= static::exportNode($dom, $n, $html) . PHP_EOL;
+                        $xml .= static::exportNode($dom, $n, $html, $options) . PHP_EOL;
                 }
 
                 return \rtrim($xml);

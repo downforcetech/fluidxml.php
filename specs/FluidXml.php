@@ -2247,6 +2247,32 @@ EOF;
                                   . "<child>content2</child>";
                         \assert($actual === $expected, __($actual, $expected));
                 });
+
+                it('should render empty elements as explicit closing tags with LIBXML_NOEMPTYTAG', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['parent' => ['child1', 'child2']]);
+
+                        $actual   = $xml->xml(true, \LIBXML_NOEMPTYTAG);
+                        $expected = "<doc>\n"
+                                  . "  <parent>\n"
+                                  . "    <child1></child1>\n"
+                                  . "    <child2></child2>\n"
+                                  . "  </parent>\n"
+                                  . "</doc>";
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should pass LIBXML_NOEMPTYTAG through when querying a context', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['parent' => ['child1', 'child2']]);
+
+                        $actual   = $xml->query('//parent')->xml(false, \LIBXML_NOEMPTYTAG);
+                        $expected = "<parent>\n"
+                                  . "  <child1></child1>\n"
+                                  . "  <child2></child2>\n"
+                                  . "</parent>";
+                        \assert($actual === $expected, __($actual, $expected));
+                });
         });
 
         describe('.__toString()', function () {

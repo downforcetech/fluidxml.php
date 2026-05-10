@@ -152,13 +152,13 @@ class FluidXml implements FluidInterface
                 return (string) $this->xml();
         }
 
-        public function xml($strip = false)
+        public function xml($strip = false, int $options = 0)
         {
                 if ($strip) {
-                        return FluidHelper::domdocumentToStringWithoutHeaders($this->document->dom);
+                        return FluidHelper::domdocumentToStringWithoutHeaders($this->document->dom, false, $options);
                 }
 
-                return $this->document->dom->saveXML();
+                return $this->document->dom->saveXML(null, $options);
         }
 
         public function html($strip = false): string
