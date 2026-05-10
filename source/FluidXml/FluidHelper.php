@@ -4,6 +4,88 @@ namespace FluidXml;
 
 class FluidHelper
 {
+        public static function domNodeToArray(\DOMElement $node): mixed
+        {
+                $result = [];
+
+                if ($node->hasAttributes()) {
+                        foreach ($node->attributes as $attr) {
+                                $result['@' . $attr->name] = $attr->value;
+                        }
+                }
+
+                // Capture namespace declarations introduced on this element (not inherited).
+                $xpath    = new \DOMXPath($node->ownerDocument);
+                $parentNs = [];
+
+                if ($node->parentNode instanceof \DOMElement) {
+                        foreach ($xpath->query('namespace::*', $node->parentNode) as $ns) {
+                                $parentNs[$ns->nodeName] = $ns->nodeValue;
+                        }
+                }
+
+                foreach ($xpath->query('namespace::*', $node) as $ns) {
+                        if ($ns->localName === 'xml') {
+                                continue;
+                        }
+                        if (! isset($parentNs[$ns->nodeName]) || $parentNs[$ns->nodeName] !== $ns->nodeValue) {
+                                $result['@' . $ns->nodeName] = $ns->nodeValue;
+                        }
+                }
+
+                $childElements = [];
+
+                foreach ($node->childNodes as $child) {
+                        if ($child instanceof \DOMCDATASection) {
+                                $result['@:cdata'] = $child->nodeValue;
+                        } elseif ($child instanceof \DOMText) {
+                                $text = \trim($child->nodeValue);
+                                if ($text !== '') {
+                                        $result['@'] = ($result['@'] ?? '') . $text;
+                                }
+                        } elseif ($child instanceof \DOMComment) {
+                                $result['@:comment'] = $child->nodeValue;
+                        } elseif ($child instanceof \DOMElement) {
+                                $childElements[] = $child;
+                        }
+                }
+
+                $names     = \array_map(fn($el) => $el->nodeName, $childElements);
+                $hasRepeat = \count($names) !== \count(\array_unique($names));
+
+                if ($hasRepeat) {
+                        foreach ($childElements as $child) {
+                                $result[] = [$child->nodeName => static::domNodeToArray($child)];
+                        }
+                } else {
+                        foreach ($childElements as $child) {
+                                $result[$child->nodeName] = static::domNodeToArray($child);
+                        }
+                }
+
+                // Simplify text-only element to a plain string
+                if (\array_keys($result) === ['@']) {
+                        return $result['@'];
+                }
+
+                return empty($result) ? null : $result;
+        }
+
+        public static function arrayToObject(array $array): \stdClass
+        {
+                $obj = new \stdClass();
+
+                foreach ($array as $k => $v) {
+                        $obj->$k = \is_array($v)
+                                ? (\array_is_list($v)
+                                        ? \array_map(fn($i) => \is_array($i) ? static::arrayToObject($i) : $i, $v)
+                                        : static::arrayToObject($v))
+                                : $v;
+                }
+
+                return $obj;
+        }
+
         public static function isAnXmlString($string): bool
         {
                 // Removes any empty new line at the beginning,
