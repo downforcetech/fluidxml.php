@@ -1181,6 +1181,32 @@ describe('FluidXml', function () {
                         assert_equal_xml($xml, $expected);
                 });
 
+                it('should escape XML special characters in text content using the argument syntax', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild('child1', 'a & b')
+                            ->addChild('parent', true)
+                                ->addChild('child2', 'a < b');
+
+                        $expected = "<doc>\n"
+                                  . "  <child1>a &amp; b</child1>\n"
+                                  . "  <parent>\n"
+                                  . "    <child2>a &lt; b</child2>\n"
+                                  . "  </parent>\n"
+                                  . "</doc>";
+                        assert_equal_xml($xml, $expected);
+                });
+
+                it('should escape XML special characters in text content using the array syntax', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['child1' => 'Hello & World', 'child2' => 'Tom & Jerry']);
+
+                        $expected = "<doc>\n"
+                                  . "  <child1>Hello &amp; World</child1>\n"
+                                  . "  <child2>Tom &amp; Jerry</child2>\n"
+                                  . "</doc>";
+                        assert_equal_xml($xml, $expected);
+                });
+
                 it('should add many children with and without a value', function () {
                         $xml = new FluidXml();
                         $xml->addChild(['child1', 'child2', 'child3' => 'value3', 'child4' => 'value4'])

@@ -269,8 +269,14 @@ class FluidInsertionHandler
                 // The user has passed an element name and an element value:
                 // [ 'element' => 'Element content' ]
 
-                $el = $this->createElement($k, $v);
+                $el = $this->createElement($k);
                 $el = $fn($parent, $el);
+
+                // createTextNode escapes XML special characters (&, <, >, etc.)
+                // DOMElement's constructor does not, so we avoid passing value there.
+                if ($v !== null && $v !== '') {
+                        $el->appendChild($this->dom->createTextNode((string) $v));
+                }
 
                 return [ $el ];
         }
