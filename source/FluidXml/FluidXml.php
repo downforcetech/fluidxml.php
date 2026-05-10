@@ -26,17 +26,17 @@ class FluidXml implements FluidInterface
         private ?\FluidXml\FluidContext $context = null;
         private $contextEl;
 
-        public static function load($document)
+        public static function load($document, int $flags = 0)
         {
-                $file     = $document;
-                $document = \file_get_contents($file);
+                $dom = new \DOMDocument();
+                $dom->formatOutput       = true;
+                $dom->preserveWhiteSpace = false;
 
-                // file_get_contents() returns false in case of error.
-                if (! $document) {
-                        throw new \Exception("File '$file' not accessible.");
+                if (! @$dom->load($document, $flags)) {
+                        throw new \Exception("File '$document' not accessible.");
                 }
 
-                return (new FluidXml(null))->addChild($document);
+                return (new FluidXml(null))->addChild($dom);
         }
 
         public function __construct(...$arguments)
