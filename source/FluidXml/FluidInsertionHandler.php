@@ -226,6 +226,11 @@ class FluidInsertionHandler
                 $context = [];
 
                 foreach ($nodes as $el) {
+                        // DOMDocumentType cannot be imported as a child node.
+                        if ($el instanceof \DOMDocumentType) {
+                                continue;
+                        }
+
                         $el        = $this->dom->importNode($el, true);
                         $context[] = $fn($parent, $el);
                 }

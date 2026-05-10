@@ -142,6 +142,34 @@ describe('FluidXml', function () {
 
                         assert_is_a($actual, \Exception::class);
                 });
+
+                it('should import an XML file containing a DOCTYPE declaration', function () {
+                        $file = "{$this->out_dir}.test_load_doctype.xml";
+                        $doc  = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                              . "<!DOCTYPE fcpxml>\n"
+                              . "<fcpxml version=\"1.8\"><resources/></fcpxml>";
+
+                        \file_put_contents($file, $doc);
+                        $xml = FluidXml::load($file);
+                        \unlink($file);
+
+                        $expected = "<fcpxml version=\"1.8\">\n  <resources/>\n</fcpxml>";
+                        assert_equal_xml($xml, $expected);
+                });
+        });
+
+        describe('.addChild() with DOCTYPE', function () {
+                it('should not throw when adding an XML string with a DOCTYPE declaration', function () {
+                        $xml    = new FluidXml(null);
+                        $xmlStr = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                                . "<!DOCTYPE fcpxml>\n"
+                                . "<fcpxml version=\"1.8\"><resources/></fcpxml>";
+
+                        $xml->addChild($xmlStr);
+
+                        $expected = "<fcpxml version=\"1.8\">\n  <resources/>\n</fcpxml>";
+                        assert_equal_xml($xml, $expected);
+                });
         });
 
         if (\version_compare(\phpversion(), '7', '>=')) {
