@@ -161,6 +161,22 @@ class FluidXml implements FluidInterface
                 return $this->document->dom->saveXML(null, $options);
         }
 
+        public function toArray(): array
+        {
+                $root = $this->document->dom->documentElement;
+
+                if ($root === null) {
+                        return [];
+                }
+
+                return [$root->nodeName => FluidHelper::domNodeToArray($root)];
+        }
+
+        public function toObject(): \stdClass
+        {
+                return FluidHelper::arrayToObject($this->toArray());
+        }
+
         public function html($strip = false): string
         {
                 $header = "<!DOCTYPE html>\n";

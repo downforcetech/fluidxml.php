@@ -2336,6 +2336,135 @@ EOF;
                 });
         });
 
+        describe('.toArray()', function () {
+                it('should export a simple element with text content', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['type' => 'Herbivore']);
+
+                        $actual   = $xml->toArray();
+                        $expected = ['doc' => ['type' => 'Herbivore']];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export attributes using the @ prefix', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['animal' => ['@operation' => 'create', '@' => 'data']]);
+
+                        $actual   = $xml->toArray();
+                        $expected = ['doc' => ['animal' => ['@operation' => 'create', '@' => 'data']]];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export nested elements as nested arrays', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['animal' => [
+                                '@operation' => 'create',
+                                'type'       => 'Herbivore',
+                                'attribute'  => ['legs' => '4', 'head' => '1'],
+                        ]]);
+
+                        $actual   = $xml->toArray();
+                        $expected = ['doc' => [
+                                'animal' => [
+                                        '@operation' => 'create',
+                                        'type'       => 'Herbivore',
+                                        'attribute'  => ['legs' => '4', 'head' => '1'],
+                                ],
+                        ]];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export repeated sibling elements as indexed arrays', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['chapters' => [
+                                ['chapter' => 'One'],
+                                ['chapter' => 'Two'],
+                        ]]);
+
+                        $actual   = $xml->toArray();
+                        $expected = ['doc' => [
+                                'chapters' => [
+                                        ['chapter' => 'One'],
+                                        ['chapter' => 'Two'],
+                                ],
+                        ]];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export an empty element as null', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild('empty');
+
+                        $actual   = $xml->toArray();
+                        $expected = ['doc' => ['empty' => null]];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export queried nodes via FluidContext', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['animal' => ['type' => 'Herbivore', 'legs' => '4']]);
+
+                        $actual   = $xml->query('//type')->toArray();
+                        $expected = [['type' => 'Herbivore']];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+
+                it('should export namespace declarations using the @xmlns prefix', function () {
+                        $xml = new FluidXml('animal');
+                        $xml->namespace(new FluidNamespace('foo', 'http://foo.com'));
+                        $xml->addChild('foo:legs', '4');
+
+                        $actual   = $xml->toArray();
+                        // The xmlns:foo declaration appears on foo:legs (where it is first used).
+                        // Text content is under '@' when co-present with namespace metadata.
+                        $expected = ['animal' => [
+                                'foo:legs' => [
+                                        '@xmlns:foo' => 'http://foo.com',
+                                        '@'          => '4',
+                                ],
+                        ]];
+                        \assert($actual === $expected, __($actual, $expected));
+                });
+        });
+
+        describe('.toObject()', function () {
+                it('should return a stdClass mirroring toArray()', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['animal' => ['@operation' => 'create', 'type' => 'Herbivore']]);
+
+                        $obj = $xml->toObject();
+                        \assert($obj instanceof \stdClass, __($obj, 'stdClass'));
+                        \assert($obj->doc instanceof \stdClass, __($obj->doc, 'stdClass'));
+                        \assert($obj->doc->animal instanceof \stdClass, __($obj->doc->animal, 'stdClass'));
+                        \assert($obj->doc->animal->{'@operation'} === 'create', __($obj->doc->animal->{'@operation'}, 'create'));
+                        \assert($obj->doc->animal->type === 'Herbivore', __($obj->doc->animal->type, 'Herbivore'));
+                });
+
+                it('should preserve indexed arrays for repeated siblings', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['chapters' => [
+                                ['chapter' => 'One'],
+                                ['chapter' => 'Two'],
+                        ]]);
+
+                        $obj = $xml->toObject();
+                        \assert(\is_array($obj->doc->chapters), __($obj->doc->chapters, 'array'));
+                        \assert($obj->doc->chapters[0] instanceof \stdClass, __($obj->doc->chapters[0], 'stdClass'));
+                        \assert($obj->doc->chapters[0]->chapter === 'One', __($obj->doc->chapters[0]->chapter, 'One'));
+                });
+
+                it('should return an array of stdClass for FluidContext', function () {
+                        $xml = new FluidXml();
+                        $xml->addChild(['animal' => ['type' => 'Herbivore', 'legs' => '4']]);
+
+                        $result = $xml->query('//animal')->toObject();
+                        \assert(\is_array($result), __($result, 'array'));
+                        \assert($result[0] instanceof \stdClass, __($result[0], 'stdClass'));
+                        \assert($result[0]->animal instanceof \stdClass, __($result[0]->animal, 'stdClass'));
+                        \assert($result[0]->animal->type === 'Herbivore', __($result[0]->animal->type, 'Herbivore'));
+                });
+        });
+
         describe('.__toString()', function () {
                 it('should behave like .xml()', function () {
                         $xml = new FluidXml();
