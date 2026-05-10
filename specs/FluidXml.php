@@ -142,6 +142,20 @@ describe('FluidXml', function () {
 
                         assert_is_a($actual, \Exception::class);
                 });
+
+                it('should accept libxml flags', function () {
+                        $file = "{$this->out_dir}.test_load_flags.xml";
+                        $doc  = "<root>\n"
+                              . "  <item>value</item>\n"
+                              . "</root>";
+
+                        \file_put_contents($file, $doc);
+                        $xml = FluidXml::load($file, \LIBXML_PARSEHUGE);
+                        \unlink($file);
+
+                        $expected = $doc;
+                        assert_equal_xml($xml, $expected);
+                });
         });
 
         if (\version_compare(\phpversion(), '7', '>=')) {
