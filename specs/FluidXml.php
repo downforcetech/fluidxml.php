@@ -156,6 +156,20 @@ describe('FluidXml', function () {
                         $expected = "<fcpxml version=\"1.8\">\n  <resources/>\n</fcpxml>";
                         assert_equal_xml($xml, $expected);
                 });
+
+                it('should accept libxml flags', function () {
+                        $file = "{$this->out_dir}.test_load_flags.xml";
+                        $doc  = "<root>\n"
+                              . "  <item>value</item>\n"
+                              . "</root>";
+
+                        \file_put_contents($file, $doc);
+                        $xml = FluidXml::load($file, \LIBXML_PARSEHUGE);
+                        \unlink($file);
+
+                        $expected = $doc;
+                        assert_equal_xml($xml, $expected);
+                });
         });
 
         describe('.addChild() with DOCTYPE', function () {
