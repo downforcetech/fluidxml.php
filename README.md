@@ -1,7 +1,7 @@
 [apis]:             https://github.com/servo-php/fluidxml/wiki/APIs
 [gettingstarted]:   https://github.com/servo-php/fluidxml/wiki/Getting-Started
 [examples]:         https://github.com/servo-php/fluidxml/blob/master/doc/Examples/
-[specs]:            https://github.com/servo-php/fluidxml/blob/master/specs/FluidXml.php
+[specs]:            https://github.com/downforcetech/fluidxml.php/blob/main/tests/FluidXmlTest.php
 [wiki]:             https://github.com/servo-php/fluidxml/wiki
 [bsd]:              https://opensource.org/licenses/BSD-2-Clause
 [license]:          https://github.com/servo-php/fluidxml/blob/master/LICENSE.txt
@@ -309,7 +309,7 @@ Follow the [Getting Started tutorial][gettingstarted] to become a [ninja][ninja]
 
 Many other examples are available:
 - inside the [`doc/Examples/`][examples] folder
-- inside the [`specs/FluidXml.php`][specs] file (as test cases)
+- inside the [`tests/FluidXmlTest.php`][specs] file (as test cases)
 
 All them cover from the simplest case to the most complex scenario.
 

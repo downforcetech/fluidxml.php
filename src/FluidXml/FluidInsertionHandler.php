@@ -110,8 +110,14 @@ class FluidInsertionHandler
                 }
 
                 if ($k[0] === '@') {
-                        if ($k === '@') {
+                        if ($k === '@' || $k === '@:text') {
                                 return 'insertSpecialContent';
+                        }
+                        if ($k === '@:cdata') {
+                                return 'insertSpecialCdata';
+                        }
+                        if ($k === '@:comment') {
+                                return 'insertSpecialComment';
                         }
                         return 'insertSpecialAttribute';
                 }
@@ -226,6 +232,11 @@ class FluidInsertionHandler
                 $context = [];
 
                 foreach ($nodes as $el) {
+                        // DOMDocumentType cannot be imported as a child node.
+                        if ($el instanceof \DOMDocumentType) {
+                                continue;
+                        }
+
                         $el        = $this->dom->importNode($el, true);
                         $context[] = $fn($parent, $el);
                 }
@@ -250,6 +261,26 @@ class FluidInsertionHandler
                 return [];
         }
 
+        protected function insertSpecialCdata($parent, $k, $v): array
+        {
+                // The user has passed CDATA content:
+                // [ '@:cdata' => 'Content with <special> chars.' ]
+
+                $this->newContext($parent)->addCdata($v);
+
+                return [];
+        }
+
+        protected function insertSpecialComment($parent, $k, $v): array
+        {
+                // The user has passed a comment:
+                // [ '@:comment' => 'This is a comment.' ]
+
+                $this->newContext($parent)->addComment($v);
+
+                return [];
+        }
+
         protected function insertSpecialAttribute($parent, $k, $v): array
         {
                 // The user has passed an attribute name and an attribute value:
@@ -269,8 +300,14 @@ class FluidInsertionHandler
                 // The user has passed an element name and an element value:
                 // [ 'element' => 'Element content' ]
 
-                $el = $this->createElement($k, $v);
+                $el = $this->createElement($k);
                 $el = $fn($parent, $el);
+
+                // createTextNode escapes XML special characters (&, <, >, etc.)
+                // DOMElement's constructor does not, so we avoid passing value there.
+                if ($v !== null && $v !== '') {
+                        $el->appendChild($this->dom->createTextNode((string) $v));
+                }
 
                 return [ $el ];
         }

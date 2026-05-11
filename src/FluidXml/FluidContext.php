@@ -397,9 +397,30 @@ class FluidContext implements FluidInterface, \ArrayAccess, \Iterator
                 return (string) $this->xml();
         }
 
-        public function xml($strip = false): string
+        public function xml($strip = false, int $options = 0): string
         {
-                return FluidHelper::domnodesToString($this->nodes);
+                return FluidHelper::domnodesToString($this->nodes, false, $options);
+        }
+
+        public function toArray(): array
+        {
+                $result = [];
+
+                foreach ($this->nodes as $node) {
+                        if ($node instanceof \DOMElement) {
+                                $result[] = [$node->nodeName => FluidHelper::domNodeToArray($node)];
+                        }
+                }
+
+                return $result;
+        }
+
+        public function toObject(): array
+        {
+                return \array_map(
+                        fn($item) => FluidHelper::arrayToObject($item),
+                        $this->toArray()
+                );
         }
 
         public function html($strip = false): string

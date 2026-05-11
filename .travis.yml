@@ -4,14 +4,11 @@ php:
     - 8.2
 cache:
     directories:
-        - sandbox/composer/
+        - vendor/
 install:
     - composer self-update
-    - git config --global github.accesstoken 21fd5f444e024f66f292461ca7ea7243f63a200d
-    - ./support/init
+    - composer install --prefer-dist --no-interaction
 script:
-    - ./support/test
-after_script:
-    - ./support/coveralls "$TRAVIS_JOB_ID"
+    - php vendor/bin/phpunit --no-coverage
 notifications:
   email: false

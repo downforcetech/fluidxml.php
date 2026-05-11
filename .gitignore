@@ -1,6 +1,9 @@
 /.idea
 /*.code-workspace
+/build/
 /composer.lock
 /doc/api/
 /private/
 /sandbox/
+/vendor/
+.phpunit.result.cache

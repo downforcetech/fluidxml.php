@@ -1,1 +1,4 @@
 repo_token: c1DEnhEDEsdeHDUepRI24RibVJ6yDw2kN
+src_dir: source
+coverage_clover: build/logs/clover.xml
+json_path: build/logs/coveralls-upload.json
