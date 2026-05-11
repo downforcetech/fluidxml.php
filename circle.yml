@@ -1,13 +1,11 @@
 machine:
     php:
-        version: 8.1.24
+        version: 8.2
 dependencies:
-    pre:
-        - git config --global github.accesstoken 21fd5f444e024f66f292461ca7ea7243f63a200d
     override:
-        - ./support/init
+        - composer install --prefer-dist --no-interaction
     cache_directories:
-        - ./sandbox/composer/
+        - ./vendor/
 test:
     override:
-        - ./support/test
+        - php vendor/bin/phpunit --no-coverage

@@ -14,13 +14,10 @@
             "role": "Developer"
         }
     ],
-    "config": {
-        "vendor-dir": "./sandbox/composer/"
-    },
     "autoload": {
-        "files": ["./source/FluidXml/fluid.php"],
+        "files": ["./src/FluidXml/fluid.php"],
         "psr-4": {
-            "FluidXml\\": "./source/FluidXml/"
+            "FluidXml\\": "./src/FluidXml/"
         }
     },
     "require": {
@@ -29,9 +26,7 @@
         "ext-simplexml": "*"
     },
     "require-dev": {
-        "peridot-php/peridot": "1",
-        "peridot-php/peridot-code-coverage-reporters": "1",
-        "apigen/apigen": "4",
-        "rector/rector": "0.18"
+        "phpunit/phpunit": "^11",
+        "rector/rector": "^2.0"
     }
 }
